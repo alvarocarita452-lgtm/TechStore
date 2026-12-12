@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use PDO;
+use Throwable;
 
 class Usuario
 {
@@ -12,6 +13,88 @@ class Usuario
     {
         $this->conexion = $conexion;
     }
+
+    
+    // INICIAR SESIÓN
+    public function login(): void
+    {
+        try {
+            $datos = json_decode(
+                file_get_contents('php://input'),
+                true
+            );
+
+            if (
+                !is_array($datos) ||
+                !is_string($datos['correo'] ?? null) ||
+                !is_string($datos['contrasena'] ?? null) ||
+                trim($datos['correo']) === '' ||
+                $datos['contrasena'] === ''
+            ) {
+                http_response_code(400);
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Ingresa tu correo y contraseña.'
+                ]);
+
+                return;
+            }
+
+            // BUSCAR USUARIO POR CORREO
+            $usuario = $this->buscarPorCorreo(
+            trim($datos['correo'])
+            );
+
+            // VALIDAR USUARIO Y CONTRASEÑA
+            if (
+                !$usuario ||
+                !password_verify(
+                    $datos['contrasena'],
+                    $usuario['Contrasena']
+                )
+            ) {
+                http_response_code(401);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Correo o contraseña incorrectos.'
+                ]);
+
+                return;
+            }
+
+            // REGENERAR ID DE SESIÓN
+            session_regenerate_id(true);
+
+            // GUARDAR DATOS EN LA SESIÓN
+            $_SESSION['usuario'] = [
+                'IdUsuario' => $usuario['IdUsuario'],
+                'Nombres' => $usuario['Nombres'],
+                'Apellidos' => $usuario['Apellidos'],
+                'Correo' => $usuario['Correo'],
+                'Rol' => $usuario['Rol']
+            ];
+
+            http_response_code(200);
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'Inicio de sesión correcto.',
+                'usuario' => $_SESSION['usuario']
+            ]);
+
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+
+            http_response_code(500);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Error al iniciar sesión.'
+            ]);
+        }
+    }
+
 
     // LISTAR USUARIOS
     public function listar(): array

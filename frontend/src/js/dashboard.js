@@ -1,31 +1,81 @@
 
 const usuarioGuardado = sessionStorage.getItem("usuario");
 
-// Verificar si existe un usuario en la sesión del navegador
+// Verificar sesión del navegador
 if (!usuarioGuardado) {
     window.location.href = "./login.html";
 } else {
 
-    const usuario = JSON.parse(usuarioGuardado);
+    let usuario;
 
-    document.getElementById("nombreUsuario").textContent =
-        usuario.Nombres + " " + usuario.Apellidos;
+    try {
+        usuario = JSON.parse(usuarioGuardado);
+    } catch (error) {
+        sessionStorage.removeItem("usuario");
+        window.location.href = "./login.html";
+    }
 
-    document.getElementById("rolUsuario").textContent =
-        usuario.Rol;
+    if (usuario) {
 
-    // Ocultar administración de usuarios a los vendedores
-    if (usuario.Rol !== "Administrador") {
-        document.getElementById("menuUsuarios").style.display = "none";
-        document.getElementById("tarjetaUsuarios").style.display = "none";
+        // MOSTRAR DATOS DEL USUARIO
+        const nombreUsuario = document.getElementById("nombreUsuario");
+        const rolUsuario = document.getElementById("rolUsuario");
+
+        if (nombreUsuario) {
+            nombreUsuario.textContent =
+                `${usuario.Nombres} ${usuario.Apellidos}`;
+        }
+
+        if (rolUsuario) {
+            rolUsuario.textContent = usuario.Rol;
+        }
+
+        // CONTROLAR OPCIONES SEGÚN EL ROL
+        const menuCategorias = document.getElementById("menuCategorias");
+        const menuUsuarios = document.getElementById("menuUsuarios");
+        const tarjetaUsuarios = document.getElementById("tarjetaUsuarios");
+
+        // ENCARGADO Y VENDEDOR NO ADMINISTRAN USUARIOS
+        if (usuario.Rol !== "Administrador") {
+
+            if (menuUsuarios) {
+                menuUsuarios.style.display = "none";
+            }
+
+            if (tarjetaUsuarios) {
+                tarjetaUsuarios.style.display = "none";
+            }
+        }
+
+        // VENDEDOR NO ADMINISTRA CATEGORÍAS
+        if (usuario.Rol === "Vendedor") {
+
+            if (menuCategorias) {
+                menuCategorias.style.display = "none";
+            }
+        }
     }
 }
 
-// Cerrar sesión
-document.getElementById("btnCerrarSesion").addEventListener("click", () => {
+// CERRAR SESIÓN
+const btnCerrarSesion = document.getElementById("btnCerrarSesion");
 
-    sessionStorage.removeItem("usuario");
+if (btnCerrarSesion) {
 
-    window.location.href = "./login.html";
+    btnCerrarSesion.addEventListener("click", async () => {
 
-});
+        try {
+            await fetch("../../backend/api/routes/routes.php?accion=logout", {
+                method: "POST",
+                credentials: "same-origin"
+            });
+
+        } catch (error) {
+            console.error("Error al cerrar la sesión:", error);
+
+        } finally {
+            sessionStorage.removeItem("usuario");
+            window.location.href = "./login.html";
+        }
+    });
+}

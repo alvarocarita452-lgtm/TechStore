@@ -7,6 +7,11 @@ use App\Controllers\UsuarioController;
 use App\Controllers\PedidoController;
 use App\Controllers\DetallePedidoController;
 
+// INICIAR SESIÓN PHP
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 // =====================================
 // CARGAR AUTOLOAD Y CONFIGURACIÓN
 // =====================================
@@ -61,6 +66,43 @@ $accion = $_GET['accion'] ?? '';
 $vista = $_GET['vista'] ?? '';
 
 // =====================================
+// CONTROL DE ACCESO POR ROLES
+// =====================================
+
+$autorizar = function (array $rolesPermitidos): bool {
+
+    // VERIFICAR SESIÓN
+    if (!isset($_SESSION['usuario'])) {
+
+        http_response_code(401);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Debe iniciar sesión para acceder.'
+        ]);
+
+        return false;
+    }
+
+    // VERIFICAR ROL
+    $rol = $_SESSION['usuario']['Rol'] ?? '';
+
+    if (!in_array($rol, $rolesPermitidos, true)) {
+
+        http_response_code(403);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'No tiene permisos para realizar esta operación.'
+        ]);
+
+        return false;
+    }
+
+    return true;
+};
+
+// =====================================
 // LOGIN
 // =====================================
 
@@ -87,89 +129,170 @@ if ($recurso === 'login' && $metodo === 'POST') {
 }
 
 // =====================================
+// LOGOUT - CERRAR SESIÓN
+// =====================================
+
+if ($accion === 'logout' && $metodo === 'POST') {
+
+    session_unset();
+    session_destroy();
+
+    http_response_code(200);
+
+    echo json_encode([
+        'success' => true,
+        'message' => 'Sesión cerrada correctamente'
+    ]);
+
+    exit;
+}
+
+// =====================================
 // SELECCIONAR RECURSO
 // =====================================
 
 switch ($recurso) {
 
-    // =====================================
-    // CATEGORÍAS
-    // =====================================
 
-    case 'categorias':
+// =====================================
+// CATEGORÍAS
+// =====================================
 
-        $controlador = new CategoriaController($conexion);
+case 'categorias':
 
-        switch ($metodo) {
+    $controlador = new CategoriaController($conexion);
 
-            case 'GET':
+    switch ($metodo) {
 
-                if ($id !== null) {
-                    $controlador->obtener($id);
-                } else {
-                    $controlador->listar();
-                }
+        // TODOS LOS ROLES PUEDEN CONSULTAR
+        case 'GET':
 
-                break;
+            if (!$autorizar([
+                'Administrador',
+                'Encargado',
+                'Vendedor'
+            ])) {
+                exit;
+            }
 
-            case 'POST':
+            if ($id !== null) {
+                $controlador->obtener($id);
+            } else {
+                $controlador->listar();
+            }
 
-                $controlador->crear();
+            break;
 
-                break;
+        // SOLO ADMINISTRADOR Y ENCARGADO PUEDEN REGISTRAR
+        case 'POST':
 
-            case 'PUT':
+            if (!$autorizar(['Administrador', 'Encargado'])) {
+                exit;
+            }
 
-                if ($id === null) {
-                    http_response_code(400);
-                    echo json_encode([
-                        'success' => false,
-                        'message' => 'Se requiere el ID de la categoría.'
-                    ]);
-                    break;
-                }
+            $controlador->crear();
+            break;
 
-                $controlador->actualizar($id);
+        // SOLO ADMINISTRADOR Y ENCARGADO PUEDEN ACTUALIZAR
+        case 'PUT':
 
-                break;
+            if (!$autorizar(['Administrador', 'Encargado'])) {
+                exit;
+            }
 
-            case 'DELETE':
-
-                if ($id === null) {
-                    http_response_code(400);
-                    echo json_encode([
-                        'success' => false,
-                        'message' => 'Se requiere el ID de la categoría.'
-                    ]);
-                    break;
-                }
-
-                $controlador->eliminar($id);
-
-                break;
-
-            default:
-
-                http_response_code(405);
+            if ($id === null) {
+                http_response_code(400);
                 echo json_encode([
                     'success' => false,
-                    'message' => 'Método no permitido para categorías.'
+                    'message' => 'Se requiere el ID de la categoría.'
                 ]);
-
                 break;
-        }
+            }
 
-        break;
+            $controlador->actualizar($id);
+            break;
+
+        // SOLO ADMINISTRADOR Y ENCARGADO PUEDEN ELIMINAR
+        case 'DELETE':
+
+            if (!$autorizar(['Administrador', 'Encargado'])) {
+                exit;
+            }
+
+            if ($id === null) {
+                http_response_code(400);
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Se requiere el ID de la categoría.'
+                ]);
+                break;
+            }
+
+            $controlador->eliminar($id);
+            break;
+
+        default:
+
+            http_response_code(405);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Método no permitido para categorías.'
+            ]);
+            break;
+    }
+
+    break;
+
 
     // =====================================
     // PRODUCTOS
     // =====================================
 
-    case 'productos':
+        case 'productos':
 
-        $controlador = new ProductoController($conexion);
+    // PROTEGER ADMINISTRACIÓN DE PRODUCTOS
+    $esCatalogoPublico = (
+        $metodo === 'GET' &&
+        $vista === 'catalogo'
+    );
 
-        switch ($metodo) {
+    if (!$esCatalogoPublico) {
+
+        if ($metodo === 'GET') {
+
+            // LOS TRES ROLES PUEDEN CONSULTAR PRODUCTOS
+            if (!$autorizar([
+                'Administrador',
+                'Encargado',
+                'Vendedor'
+            ])) {
+                exit;
+            }
+
+        } elseif ($metodo === 'DELETE') {
+
+            // SOLO ADMINISTRADOR PUEDE ELIMINAR
+            if (!$autorizar([
+                'Administrador'
+            ])) {
+                exit;
+            }
+
+        } else {
+
+            // ADMINISTRADOR Y ENCARGADO PUEDEN GESTIONAR
+            if (!$autorizar([
+                'Administrador',
+                'Encargado'
+            ])) {
+                exit;
+            }
+        }
+    }
+
+    $controlador = new ProductoController($conexion);
+
+    switch ($metodo) {
 
             case 'GET':
 
@@ -242,7 +365,16 @@ switch ($recurso) {
 
     case 'clientes':
 
-        $controlador = new ClienteController($conexion);
+    // PROTEGER ADMINISTRACIÓN DE CLIENTES
+    if (!$autorizar([
+        'Administrador',
+        'Encargado',
+        'Vendedor'
+    ])) {
+        exit;
+    }
+
+    $controlador = new ClienteController($conexion);
 
         switch ($metodo) {
 
@@ -309,74 +441,105 @@ switch ($recurso) {
     // USUARIOS
     // =====================================
 
-    case 'usuarios':
 
-        $controlador = new UsuarioController($conexion);
+case 'usuarios':
 
-        switch ($metodo) {
+    // PROTEGER ADMINISTRACIÓN DE USUARIOS
 
-            case 'GET':
+    // VERIFICAR SI INICIÓ SESIÓN
+    if (!isset($_SESSION['usuario'])) {
 
-                if ($id !== null) {
-                    $controlador->obtener($id);
-                } else {
-                    $controlador->listar();
-                }
+        http_response_code(401);
 
-                break;
+        echo json_encode([
+            'success' => false,
+            'message' => 'Debe iniciar sesión para acceder.'
+        ]);
 
-            case 'POST':
+        exit;
+    }
 
-                $controlador->crear();
+    // VERIFICAR SI ES ADMINISTRADOR
+    if ($_SESSION['usuario']['Rol'] !== 'Administrador') {
 
-                break;
+        http_response_code(403);
 
-            case 'PUT':
+        echo json_encode([
+            'success' => false,
+            'message' => 'No autorizado. Se requieren permisos de administrador.'
+        ]);
 
-                if ($id === null) {
-                    http_response_code(400);
-                    echo json_encode([
-                        'success' => false,
-                        'message' => 'Se requiere el ID del usuario.'
-                    ]);
-                    break;
-                }
+        exit;
+    }
 
-                if ($accion === 'contrasena') {
-                    $controlador->actualizarContrasena($id);
-                } else {
-                    $controlador->actualizar($id);
-                }
 
-                break;
+    $controlador = new UsuarioController($conexion);
 
-            case 'DELETE':
+    switch ($metodo) {
 
-                if ($id === null) {
-                    http_response_code(400);
-                    echo json_encode([
-                        'success' => false,
-                        'message' => 'Se requiere el ID del usuario.'
-                    ]);
-                    break;
-                }
+        case 'GET':
 
-                $controlador->eliminar($id);
+            if ($id !== null) {
+                $controlador->obtener($id);
+            } else {
+                $controlador->listar();
+            }
 
-                break;
+            break;
 
-            default:
+        case 'POST':
 
-                http_response_code(405);
+            $controlador->crear();
+
+            break;
+
+        case 'PUT':
+
+            if ($id === null) {
+                http_response_code(400);
                 echo json_encode([
                     'success' => false,
-                    'message' => 'Método no permitido para usuarios.'
+                    'message' => 'Se requiere el ID del usuario.'
                 ]);
-
                 break;
-        }
+            }
 
-        break;
+            if ($accion === 'contrasena') {
+                $controlador->actualizarContrasena($id);
+            } else {
+                $controlador->actualizar($id);
+            }
+
+            break;
+
+        case 'DELETE':
+
+            if ($id === null) {
+                http_response_code(400);
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Se requiere el ID del usuario.'
+                ]);
+                break;
+            }
+
+            $controlador->eliminar($id);
+
+            break;
+
+        default:
+
+            http_response_code(405);
+            echo json_encode([
+                'success' => false,
+                'message' => 'Método no permitido para usuarios.'
+            ]);
+
+            break;
+    }
+
+    break;
+
 
     // =====================================
     // PEDIDOS
@@ -384,10 +547,20 @@ switch ($recurso) {
 
     case 'pedidos':
 
+        // PROTEGER ADMINISTRACIÓN DE PEDIDOS
+        if (!$autorizar([
+            'Administrador',
+            'Encargado',
+            'Vendedor'
+        ])) {
+            exit;
+        }
+
         $controlador = new PedidoController($conexion);
 
         switch ($metodo) {
 
+            // LISTAR Y CONSULTAR PEDIDOS
             case 'GET':
 
                 if ($id !== null) {
@@ -398,35 +571,36 @@ switch ($recurso) {
 
                 break;
 
+            // REGISTRAR PEDIDO CON SUS DETALLES
             case 'POST':
 
                 $controlador->crear();
 
                 break;
 
+            // BLOQUEAR ACTUALIZACIÓN DIRECTA
             case 'PUT':
 
-                if ($id === null) {
-                    http_response_code(400);
-                    echo json_encode([
-                        'success' => false,
-                        'message' => 'Se requiere el ID del pedido.'
-                    ]);
-                    break;
-                }
+                http_response_code(405);
 
-                $controlador->actualizar($id);
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Los pedidos no se pueden actualizar directamente. El total se calcula mediante sus detalles.'
+                ]);
 
                 break;
 
+            // ELIMINAR PEDIDO
             case 'DELETE':
 
                 if ($id === null) {
                     http_response_code(400);
+
                     echo json_encode([
                         'success' => false,
                         'message' => 'Se requiere el ID del pedido.'
                     ]);
+
                     break;
                 }
 
@@ -437,6 +611,7 @@ switch ($recurso) {
             default:
 
                 http_response_code(405);
+
                 echo json_encode([
                     'success' => false,
                     'message' => 'Método no permitido para pedidos.'
@@ -447,74 +622,51 @@ switch ($recurso) {
 
         break;
 
-    // =====================================
-    // DETALLES DE PEDIDO
-    // =====================================
+// =====================================
+// DETALLES DE PEDIDO
+// =====================================
 
-    case 'detalles':
+case 'detalles':
 
-        $controlador = new DetallePedidoController($conexion);
+    // PROTEGER DETALLES DE PEDIDOS
+    if (!$autorizar([
+        'Administrador',
+        'Encargado',
+        'Vendedor'
+    ])) {
+        exit;
+    }
 
-        switch ($metodo) {
+    $controlador = new DetallePedidoController($conexion);
 
-            case 'GET':
+    switch ($metodo) {
 
-                if ($id !== null) {
-                    $controlador->obtenerPorId($id);
-                } else {
-                    $controlador->listar();
-                }
+        // CONSULTAR DETALLES
+        case 'GET':
 
-                break;
+            if ($id !== null) {
+                $controlador->obtenerPorId($id);
+            } else {
+                $controlador->listar();
+            }
 
-            case 'POST':
+            break;
 
-                $controlador->crear();
+        // BLOQUEAR REGISTRO, ACTUALIZACIÓN Y ELIMINACIÓN
+        default:
 
-                break;
+            http_response_code(405);
 
-            case 'PUT':
+            echo json_encode([
+                'success' => false,
+                'message' => 'Los detalles solo pueden consultarse. Para modificarlos, gestione el pedido correspondiente.'
+            ]);
 
-                if ($id === null) {
-                    http_response_code(400);
-                    echo json_encode([
-                        'success' => false,
-                        'message' => 'Se requiere el ID del detalle.'
-                    ]);
-                    break;
-                }
+            break;
+    }
 
-                $controlador->actualizar($id);
+    break;
 
-                break;
-
-            case 'DELETE':
-
-                if ($id === null) {
-                    http_response_code(400);
-                    echo json_encode([
-                        'success' => false,
-                        'message' => 'Se requiere el ID del detalle.'
-                    ]);
-                    break;
-                }
-
-                $controlador->eliminar($id);
-
-                break;
-
-            default:
-
-                http_response_code(405);
-                echo json_encode([
-                    'success' => false,
-                    'message' => 'Método no permitido para detalles.'
-                ]);
-
-                break;
-        }
-
-        break;
 
     // =====================================
     // RECURSO NO ENCONTRADO

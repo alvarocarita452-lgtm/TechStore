@@ -10,129 +10,185 @@
 
 <body class="min-h-screen bg-slate-100 text-slate-900">
 
+    <!-- ENCABEZADO -->
     <header class="bg-slate-950 text-white px-6 py-4 flex justify-between items-center">
         <h1 class="text-2xl font-extrabold">
             Tech<span class="text-cyan-400">Store</span>
         </h1>
 
-        <a href="./dashboard.html"
-           class="bg-cyan-500 hover:bg-cyan-600 px-4 py-2 rounded-lg font-semibold">
-            Volver al panel
-        </a>
+        <div class="flex items-center gap-4">
+            <div class="text-right">
+                <p id="nombreUsuario" class="font-semibold"></p>
+                <p id="rolUsuario" class="text-sm text-cyan-400"></p>
+            </div>
+
+            <button id="btnCerrarSesion"
+                class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg font-semibold">
+                Cerrar sesión
+            </button>
+        </div>
     </header>
 
-    <main class="max-w-6xl mx-auto p-6 md:p-10">
+    <div class="flex min-h-screen">
 
-        <div class="mb-8">
-            <h2 class="text-3xl font-bold">Gestión de categorías</h2>
-            <p class="text-slate-500 mt-2">
-                Administra las categorías de productos de TechStore.
-            </p>
-        </div>
+        <!-- MENÚ LATERAL -->
+        <aside class="w-64 bg-white shadow-md p-5 hidden md:block shrink-0">
 
-        <!-- FORMULARIO -->
-        <section class="bg-white rounded-xl shadow p-6 mb-8">
+            <h2 class="text-xs font-bold text-slate-400 uppercase mb-5">
+                Menú principal
+            </h2>
 
-            <h3 id="tituloFormulario" class="text-xl font-bold mb-5">
-                Registrar categoría
-            </h3>
+            <nav class="space-y-2">
 
-            <form id="formCategoria" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <a href="./dashboard.html"
+                    class="block px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100">
+                    Inicio
+                </a>
 
-                <input type="hidden" id="idCategoria">
+                <a id="menuProductos" href="./productos.html"
+                    class="block px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100">
+                    Productos
+                </a>
 
-                <div>
-                    <label for="nombre" class="block font-semibold mb-2">
-                        Nombre de la categoría
-                    </label>
+                <a id="menuCategorias" href="./categorias.html"
+                    class="block px-4 py-3 rounded-lg bg-cyan-100 text-cyan-700 font-semibold">
+                    Categorías
+                </a>
 
-                    <input
-                        type="text"
-                        id="nombre"
-                        maxlength="100"
-                        required
-                        class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                        placeholder="Ejemplo: Accesorios">
-                </div>
+                <a id="menuClientes" href="./clientes.html"
+                    class="block px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100">
+                    Clientes
+                </a>
 
-                <div>
-                    <label for="descripcion" class="block font-semibold mb-2">
-                        Descripción
-                    </label>
+                <a id="menuUsuarios" href="./usuarios.html"
+                    class="block px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100">
+                    Usuarios
+                </a>
 
-                    <input
-                        type="text"
-                        id="descripcion"
-                        maxlength="255"
-                        required
-                        class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500"
-                        placeholder="Descripción de la categoría">
-                </div>
+                <a id="menuPedidos" href="./pedidos.html"
+                    class="block px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100">
+                    Pedidos
+                </a>
 
-                <div class="md:col-span-2 flex flex-wrap gap-3">
+            </nav>
+        </aside>
 
-                    <button
-                        type="submit"
-                        id="btnRegistrar"
-                        class="bg-cyan-500 hover:bg-cyan-600 text-white px-6 py-3 rounded-lg font-semibold">
-                        Registrar categoría
-                    </button>
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="flex-1 min-w-0 p-6 md:p-10">
 
-                    <button
-                        type="button"
-                        id="btnCancelar"
-                        class="hidden bg-slate-500 hover:bg-slate-600 text-white px-6 py-3 rounded-lg font-semibold">
-                        Cancelar edición
-                    </button>
-
-                </div>
-
-            </form>
-        </section>
-
-        <!-- TABLA -->
-        <section class="bg-white rounded-xl shadow p-6">
-
-            <div class="flex justify-between items-center mb-5">
-                <h3 class="text-xl font-bold">Listado de categorías</h3>
-
-                <button
-                    id="btnActualizar"
-                    class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg">
-                    Actualizar
-                </button>
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold">Gestión de categorías</h2>
+                <p class="text-slate-500 mt-2">
+                    Administra las categorías de productos de TechStore.
+                </p>
             </div>
 
-            <p id="mensajeCategorias" class="text-sm mb-4 text-slate-500"></p>
+            <!-- FORMULARIO -->
+            <section class="bg-white rounded-xl shadow p-6 mb-8">
 
-            <div class="overflow-x-auto">
+                <h3 id="tituloFormulario" class="text-xl font-bold mb-5">
+                    Registrar categoría
+                </h3>
 
-                <table class="w-full text-left border-collapse">
+                <form id="formCategoria" class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-                    <thead>
-                        <tr class="bg-slate-100 text-slate-600">
-                            <th class="p-4">ID</th>
-                            <th class="p-4">Nombre</th>
-                            <th class="p-4">Descripción</th>
-                            <th class="p-4">Acciones</th>
-                        </tr>
-                    </thead>
+                    <input type="hidden" id="idCategoria">
 
-                    <tbody id="tablaCategorias">
-                        <tr>
-                            <td colspan="4" class="p-4 text-center text-slate-500">
-                                Cargando categorías...
-                            </td>
-                        </tr>
-                    </tbody>
+                    <div>
+                        <label for="nombre" class="block font-semibold mb-2">
+                            Nombre de la categoría
+                        </label>
 
-                </table>
+                        <input
+                            type="text"
+                            id="nombre"
+                            maxlength="100"
+                            required
+                            class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                            placeholder="Ejemplo: Accesorios">
+                    </div>
 
-            </div>
-        </section>
+                    <div>
+                        <label for="descripcion" class="block font-semibold mb-2">
+                            Descripción
+                        </label>
 
-    </main>
+                        <input
+                            type="text"
+                            id="descripcion"
+                            maxlength="255"
+                            required
+                            class="w-full border border-slate-300 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                            placeholder="Descripción de la categoría">
+                    </div>
 
+                    <div class="md:col-span-2 flex flex-wrap gap-3">
+
+                        <button
+                            type="submit"
+                            id="btnRegistrar"
+                            class="bg-cyan-500 hover:bg-cyan-600 text-white px-6 py-3 rounded-lg font-semibold">
+                            Registrar categoría
+                        </button>
+
+                        <button
+                            type="button"
+                            id="btnCancelar"
+                            class="hidden bg-slate-500 hover:bg-slate-600 text-white px-6 py-3 rounded-lg font-semibold">
+                            Cancelar edición
+                        </button>
+
+                    </div>
+
+                </form>
+            </section>
+
+            <!-- TABLA -->
+            <section class="bg-white rounded-xl shadow p-6">
+
+                <div class="flex justify-between items-center mb-5">
+                    <h3 class="text-xl font-bold">Listado de categorías</h3>
+
+                    <button
+                        id="btnActualizar"
+                        class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-lg">
+                        Actualizar
+                    </button>
+                </div>
+
+                <p id="mensajeCategorias" class="text-sm mb-4 text-slate-500"></p>
+
+                <div class="overflow-x-auto">
+
+                    <table class="w-full text-left border-collapse">
+
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600">
+                                <th class="p-4">ID</th>
+                                <th class="p-4">Nombre</th>
+                                <th class="p-4">Descripción</th>
+                                <th class="p-4">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaCategorias">
+                            <tr>
+                                <td colspan="4" class="p-4 text-center text-slate-500">
+                                    Cargando categorías...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="./js/dashboard.js"></script>
     <script src="./js/categorias.js"></script>
 
 </body>

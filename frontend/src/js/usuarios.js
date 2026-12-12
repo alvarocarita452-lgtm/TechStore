@@ -123,8 +123,10 @@ async function listarUsuarios() {
                 <td class="p-3">
                     <span class="px-3 py-1 rounded-full text-xs font-semibold
                         ${usuario.Rol === "Administrador"
-                            ? "bg-purple-100 text-purple-700"
-                            : "bg-cyan-100 text-cyan-700"}">
+                        ? "bg-purple-100 text-purple-700"
+                        : usuario.Rol === "Encargado"
+                            ? "bg-amber-100 text-amber-700"
+                            : "bg-cyan-100 text-cyan-700"}
                         ${escaparHTML(usuario.Rol)}
                     </span>
                 </td>

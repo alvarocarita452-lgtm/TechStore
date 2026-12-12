@@ -10,158 +10,262 @@
 
 <body class="min-h-screen bg-slate-100 text-slate-900">
 
-    <!-- ENCABEZADO -->
-    <header class="bg-slate-950 px-6 py-5 text-white flex justify-between items-center">
+    <!-- BARRA SUPERIOR -->
+    <header class="bg-slate-950 text-white px-6 py-4 flex justify-between items-center">
+
         <h1 class="text-2xl font-extrabold">
             Tech<span class="text-cyan-400">Store</span>
         </h1>
 
-        <a href="./dashboard.html"
-           class="bg-cyan-500 hover:bg-cyan-600 px-4 py-2 rounded-lg font-semibold">
-            Volver al panel
-        </a>
+        <div class="flex items-center gap-4">
+
+            <div class="text-right">
+                <p id="nombreUsuario" class="font-semibold">Usuario</p>
+                <p id="rolUsuario" class="text-sm text-cyan-400">Rol</p>
+            </div>
+
+            <button
+                id="btnCerrarSesion"
+                class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg font-semibold">
+                Cerrar sesión
+            </button>
+
+        </div>
     </header>
 
-    <!-- CONTENIDO -->
-    <main class="mx-auto max-w-7xl px-6 py-10">
+    <div class="flex min-h-screen">
 
-        <div class="mb-8">
-            <h2 class="text-3xl font-bold">Gestión de productos</h2>
-            <p class="text-slate-500 mt-2">
-                Consulta los productos registrados en TechStore.
-            </p>
-        </div>
+        <!-- MENÚ LATERAL -->
+        <aside class="w-64 bg-white shadow-md p-5 hidden md:block shrink-0">
 
-        <!-- MENSAJE -->
-        <p id="mensaje" class="mb-4 text-sm font-semibold"></p>
+            <h2 class="text-xs font-bold text-slate-400 uppercase mb-5">
+                Menú principal
+            </h2>
 
-        <!-- FORMULARIO DE PRODUCTOS -->
-        <section class="bg-white rounded-xl shadow p-6 mb-8">
+            <nav class="space-y-2">
 
-            <h3 id="tituloFormulario" class="text-xl font-bold mb-5">
-                Registrar producto
-            </h3>
+                <a href="dashboard.html"
+                   class="block px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100">
+                    Inicio
+                </a>
 
-            <form id="formProducto" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <a href="productos.html"
+                   id="menuProductos"
+                   class="block px-4 py-3 rounded-lg bg-cyan-100 text-cyan-700 font-semibold">
+                    Productos
+                </a>
 
-                <div>
-                    <label class="block font-semibold mb-2">Nombre</label>
-                    <input
-                        type="text"
-                        id="nombre"
-                        required
-                        maxlength="100"
-                        placeholder="Ejemplo: Laptop ASUS"
-                        class="w-full border border-slate-300 rounded-lg px-4 py-3">
-                </div>
+                <a href="categorias.html"
+                   id="menuCategorias"
+                   class="block px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100">
+                    Categorías
+                </a>
 
-                <div>
-                    <label class="block font-semibold mb-2">Descripción</label>
-                    <input
-                        type="text"
-                        id="descripcion"
-                        placeholder="Descripción del producto"
-                        class="w-full border border-slate-300 rounded-lg px-4 py-3">
-                </div>
+                <a href="clientes.html"
+                   id="menuClientes"
+                   class="block px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100">
+                    Clientes
+                </a>
 
-                <div>
-                    <label class="block font-semibold mb-2">Precio (S/)</label>
-                    <input
-                        type="number"
-                        id="precio"
-                        required
-                        min="0"
-                        step="0.01"
-                        placeholder="2500.00"
-                        class="w-full border border-slate-300 rounded-lg px-4 py-3">
-                </div>
+                <a href="usuarios.html"
+                   id="menuUsuarios"
+                   class="block px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100">
+                    Usuarios
+                </a>
 
-                <div>
-                    <label class="block font-semibold mb-2">Stock</label>
-                    <input
-                        type="number"
-                        id="stock"
-                        required
-                        min="0"
-                        step="1"
-                        placeholder="10"
-                        class="w-full border border-slate-300 rounded-lg px-4 py-3">
-                </div>
+                <a href="pedidos.html"
+                    id="menuPedidos"
+                    class="block px-4 py-3 rounded-lg text-slate-600 hover:bg-slate-100">
+                    Pedidos
+                </a>
 
-                <div>
-                    <label class="block font-semibold mb-2">Categoría</label>
-                    <select
-                        id="idCategoria"
-                        required
-                        class="w-full border border-slate-300 rounded-lg px-4 py-3">
-                        <option value="">Selecciona una categoría</option>
-                    </select>
-                </div>
+            </nav>
 
-                <div class="flex items-end gap-3">
-                    <button
-                        type="submit"
-                        id="btnRegistrar"
-                        class="w-full bg-cyan-500 hover:bg-cyan-600 text-white font-semibold rounded-lg px-5 py-3">
-                        Registrar producto
-                    </button>
+        </aside>
 
-                    <button
-                        type="button"
-                        id="btnCancelar"
-                        class="hidden w-full bg-slate-500 hover:bg-slate-600 text-white font-semibold rounded-lg px-5 py-3">
-                        Cancelar
-                    </button>
-                </div>
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="flex-1 min-w-0 p-6 md:p-10">
 
-            </form>
-        </section>
+            <div class="mb-8">
 
-        <!-- TABLA DE PRODUCTOS -->
-        <section class="bg-white rounded-xl shadow overflow-hidden">
+                <h2 class="text-3xl font-bold">
+                    Gestión de productos
+                </h2>
 
-            <div class="px-6 py-5 border-b border-slate-200 flex justify-between items-center">
-                <h3 class="text-xl font-bold">Listado de productos</h3>
+                <p class="text-slate-500 mt-2">
+                    Consulta y administra los productos registrados en TechStore.
+                </p>
 
-                <button
-                    id="btnActualizar"
-                    class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded-lg font-semibold">
-                    Actualizar listado
-                </button>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left">
+            <!-- MENSAJE -->
+            <p id="mensaje" class="mb-4 text-sm font-semibold"></p>
 
-                    <thead class="bg-slate-100 text-slate-600 text-sm">
-                        <tr>
-                            <th class="px-6 py-4">ID</th>
-                            <th class="px-6 py-4">Producto</th>
-                            <th class="px-6 py-4">Descripción</th>
-                            <th class="px-6 py-4">Precio</th>
-                            <th class="px-6 py-4">Stock</th>
-                            <th class="px-6 py-4">Categoría</th>
-                            <th class="px-6 py-4 text-center">Estado</th>
-                            <th class="px-6 py-4 text-center">Acciones</th>
-                        </tr>
-                    </thead>
+            <!-- FORMULARIO DE PRODUCTOS -->
+            <section class="bg-white rounded-xl shadow p-6 mb-8">
 
-                    <tbody id="tablaProductos">
-                        <tr>
-                            <td colspan="8" class="text-center py-8 text-slate-500">
-                                Cargando productos...
-                            </td>
-                        </tr>
-                    </tbody>
+                <h3 id="tituloFormulario" class="text-xl font-bold mb-5">
+                    Registrar producto
+                </h3>
 
-                </table>
-            </div>
+                <form id="formProducto" class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
-        </section>
+                    <div>
+                        <label for="nombre" class="block font-semibold mb-2">
+                            Nombre
+                        </label>
 
-    </main>
+                        <input
+                            type="text"
+                            id="nombre"
+                            required
+                            maxlength="100"
+                            placeholder="Ejemplo: Laptop ASUS"
+                            class="w-full border border-slate-300 rounded-lg px-4 py-3">
+                    </div>
 
+                    <div>
+                        <label for="descripcion" class="block font-semibold mb-2">
+                            Descripción
+                        </label>
+
+                        <input
+                            type="text"
+                            id="descripcion"
+                            placeholder="Descripción del producto"
+                            class="w-full border border-slate-300 rounded-lg px-4 py-3">
+                    </div>
+
+                    <div>
+                        <label for="precio" class="block font-semibold mb-2">
+                            Precio (S/)
+                        </label>
+
+                        <input
+                            type="number"
+                            id="precio"
+                            required
+                            min="0"
+                            step="0.01"
+                            placeholder="2500.00"
+                            class="w-full border border-slate-300 rounded-lg px-4 py-3">
+                    </div>
+
+                    <div>
+                        <label for="stock" class="block font-semibold mb-2">
+                            Stock
+                        </label>
+
+                        <input
+                            type="number"
+                            id="stock"
+                            required
+                            min="0"
+                            step="1"
+                            placeholder="10"
+                            class="w-full border border-slate-300 rounded-lg px-4 py-3">
+                    </div>
+
+                    <div>
+                        <label for="idCategoria" class="block font-semibold mb-2">
+                            Categoría
+                        </label>
+
+                        <select
+                            id="idCategoria"
+                            required
+                            class="w-full border border-slate-300 rounded-lg px-4 py-3">
+
+                            <option value="">Selecciona una categoría</option>
+
+                        </select>
+                    </div>
+
+                    <div class="flex items-end gap-3">
+
+                        <button
+                            type="submit"
+                            id="btnRegistrar"
+                            class="w-full bg-cyan-500 hover:bg-cyan-600 text-white font-semibold rounded-lg px-5 py-3">
+                            Registrar producto
+                        </button>
+
+                        <button
+                            type="button"
+                            id="btnCancelar"
+                            class="hidden w-full bg-slate-500 hover:bg-slate-600 text-white font-semibold rounded-lg px-5 py-3">
+                            Cancelar
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+            <!-- TABLA DE PRODUCTOS -->
+            <section class="bg-white rounded-xl shadow overflow-hidden">
+
+                <div class="px-6 py-5 border-b border-slate-200 flex flex-wrap gap-3 justify-between items-center">
+
+                    <h3 class="text-xl font-bold">
+                        Listado de productos
+                    </h3>
+
+                    <button
+                        id="btnActualizar"
+                        class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded-lg font-semibold">
+                        Actualizar listado
+                    </button>
+
+                </div>
+
+                <div class="overflow-x-auto">
+
+                    <table class="w-full text-left">
+
+                        <thead class="bg-slate-100 text-slate-600 text-sm">
+
+                            <tr>
+                                <th class="px-6 py-4">ID</th>
+                                <th class="px-6 py-4">Producto</th>
+                                <th class="px-6 py-4">Descripción</th>
+                                <th class="px-6 py-4">Precio</th>
+                                <th class="px-6 py-4">Stock</th>
+                                <th class="px-6 py-4">Categoría</th>
+                                <th class="px-6 py-4 text-center">Estado</th>
+                                <th class="px-6 py-4 text-center">Acciones</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="tablaProductos">
+
+                            <tr>
+                                <td colspan="8" class="text-center py-8 text-slate-500">
+                                    Cargando productos...
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- CONTROL DE SESIÓN Y MENÚ -->
+    <script src="./js/dashboard.js"></script>
+
+    <!-- FUNCIONES DE PRODUCTOS -->
     <script src="./js/productos.js"></script>
+
+    
 
 </body>
 </html>

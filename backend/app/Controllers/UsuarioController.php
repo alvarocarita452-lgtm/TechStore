@@ -10,10 +10,93 @@ class UsuarioController
 {
     private Usuario $modelo;
 
+    private const ROLES_PERMITIDOS = [
+        'Administrador',
+        'Encargado',
+        'Vendedor'
+    ];
+
     public function __construct(PDO $conexion)
     {
         $this->modelo = new Usuario($conexion);
     }
+
+
+    // INICIAR SESIÓN
+    
+        public function login(): void
+        {
+            try {
+                $datos = json_decode(file_get_contents('php://input'), true);
+
+                if (
+                    !is_array($datos) ||
+                    !is_string($datos['correo'] ?? null) ||
+                    !is_string($datos['contrasena'] ?? null) ||
+                    trim($datos['correo']) === '' ||
+                    $datos['contrasena'] === ''
+                ) {
+                    http_response_code(400);
+                    echo json_encode([
+                        'success' => false,
+                        'message' => 'Ingresa tu correo y contraseña.'
+                    ]);
+                    return;
+                }
+
+                // Buscar usuario
+                $usuario = $this->modelo->buscarPorCorreo(
+                    trim($datos['correo'])
+                );
+
+                // Verificar contraseña
+                if (
+                    !$usuario ||
+                    !password_verify(
+                        $datos['contrasena'],
+                        $usuario['Contrasena']
+                    )
+                ) {
+                    http_response_code(401);
+                    echo json_encode([
+                        'success' => false,
+                        'message' => 'Correo o contraseña incorrectos.'
+                    ]);
+                    return;
+                }
+
+                // Regenerar sesión
+                session_regenerate_id(true);
+
+                // Guardar usuario en sesión
+                $_SESSION['usuario'] = [
+                    'IdUsuario' => $usuario['IdUsuario'],
+                    'Nombres' => $usuario['Nombres'],
+                    'Apellidos' => $usuario['Apellidos'],
+                    'Correo' => $usuario['Correo'],
+                    'Rol' => $usuario['Rol']
+                ];
+
+                // Respuesta exitosa
+                http_response_code(200);
+                echo json_encode([
+                    'success' => true,
+                    'message' => 'Inicio de sesión correcto.',
+                    'data' => $_SESSION['usuario']
+                ]);
+
+            } catch (\Throwable $e) {
+                error_log($e->getMessage());
+
+                http_response_code(500);
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Error al iniciar sesión.'
+                ]);
+            }
+        }
+
+
 
     // LISTAR USUARIOS
     public function listar(): void
@@ -29,6 +112,8 @@ class UsuarioController
             ]);
 
         } catch (Throwable $e) {
+            error_log($e->getMessage());
+
             http_response_code(500);
 
             echo json_encode([
@@ -63,6 +148,8 @@ class UsuarioController
             ]);
 
         } catch (Throwable $e) {
+            error_log($e->getMessage());
+
             http_response_code(500);
 
             echo json_encode([
@@ -76,7 +163,10 @@ class UsuarioController
     public function crear(): void
     {
         try {
-            $datos = json_decode(file_get_contents('php://input'), true);
+            $datos = json_decode(
+                file_get_contents('php://input'),
+                true
+            );
 
             if (
                 !is_array($datos) ||
@@ -102,8 +192,21 @@ class UsuarioController
                 return;
             }
 
+            // VALIDAR ROL
+            if (!in_array(trim($datos['rol']), self::ROLES_PERMITIDOS, true)) {
+                http_response_code(400);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'El rol seleccionado no es válido'
+                ]);
+
+                return;
+            }
+
             $correo = trim($datos['correo']);
 
+            // VERIFICAR CORREO DUPLICADO
             if ($this->modelo->buscarPorCorreo($correo)) {
                 http_response_code(409);
 
@@ -132,6 +235,8 @@ class UsuarioController
             ]);
 
         } catch (Throwable $e) {
+            error_log($e->getMessage());
+
             http_response_code(500);
 
             echo json_encode([
@@ -145,7 +250,10 @@ class UsuarioController
     public function actualizar(int $id): void
     {
         try {
-            $datos = json_decode(file_get_contents('php://input'), true);
+            $datos = json_decode(
+                file_get_contents('php://input'),
+                true
+            );
 
             if (
                 !is_array($datos) ||
@@ -182,12 +290,26 @@ class UsuarioController
                 return;
             }
 
+            // VALIDAR ROL
+            if (!in_array(trim($datos['rol']), self::ROLES_PERMITIDOS, true)) {
+                http_response_code(400);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'El rol seleccionado no es válido'
+                ]);
+
+                return;
+            }
+
             $correo = trim($datos['correo']);
+
+            // VERIFICAR CORREO DUPLICADO
             $usuarioCorreo = $this->modelo->buscarPorCorreo($correo);
 
             if (
                 $usuarioCorreo &&
-                (int) $usuarioCorreo['IdUsuario'] !== $id
+                (int)$usuarioCorreo['IdUsuario'] !== $id
             ) {
                 http_response_code(409);
 
@@ -215,6 +337,8 @@ class UsuarioController
             ]);
 
         } catch (Throwable $e) {
+            error_log($e->getMessage());
+
             http_response_code(500);
 
             echo json_encode([
@@ -228,7 +352,10 @@ class UsuarioController
     public function actualizarContrasena(int $id): void
     {
         try {
-            $datos = json_decode(file_get_contents('php://input'), true);
+            $datos = json_decode(
+                file_get_contents('php://input'),
+                true
+            );
 
             if (
                 !is_array($datos) ||
@@ -269,6 +396,8 @@ class UsuarioController
             ]);
 
         } catch (Throwable $e) {
+            error_log($e->getMessage());
+
             http_response_code(500);
 
             echo json_encode([
@@ -303,6 +432,8 @@ class UsuarioController
             ]);
 
         } catch (Throwable $e) {
+            error_log($e->getMessage());
+
             http_response_code(500);
 
             echo json_encode([
@@ -311,68 +442,4 @@ class UsuarioController
             ]);
         }
     }
-    public function login(): void
-{
-    try {
-
-        $datos = json_decode(file_get_contents('php://input'), true);
-
-        if (
-            !is_array($datos) ||
-            !is_string($datos['correo'] ?? null) ||
-            !is_string($datos['contrasena'] ?? null) ||
-            trim($datos['correo']) === '' ||
-            $datos['contrasena'] === ''
-        ) {
-            http_response_code(400);
-
-            echo json_encode([
-                'success' => false,
-                'message' => 'Correo y contraseña son obligatorios'
-            ]);
-
-            return;
-        }
-
-        $usuario = $this->modelo->buscarPorCorreo(trim($datos['correo']));
-
-        if (
-            !$usuario ||
-            !password_verify($datos['contrasena'], $usuario['Contrasena'])
-        ) {
-            http_response_code(401);
-
-            echo json_encode([
-                'success' => false,
-                'message' => 'Correo o contraseña incorrectos'
-            ]);
-
-            return;
-        }
-
-        http_response_code(200);
-
-        echo json_encode([
-            'success' => true,
-            'message' => 'Inicio de sesión exitoso',
-            'data' => [
-                'IdUsuario' => $usuario['IdUsuario'],
-                'Nombres' => $usuario['Nombres'],
-                'Apellidos' => $usuario['Apellidos'],
-                'Correo' => $usuario['Correo'],
-                'Rol' => $usuario['Rol']
-            ]
-        ]);
-
-    } catch (Throwable $e) {
-
-        http_response_code(500);
-
-        echo json_encode([
-            'success' => false,
-            'message' => 'Error al iniciar sesión'
-        ]);
-    }
-}
-
 }
