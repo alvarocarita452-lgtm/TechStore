@@ -445,7 +445,6 @@ case 'categorias':
 case 'usuarios':
 
     // PROTEGER ADMINISTRACIÓN DE USUARIOS
-
     // VERIFICAR SI INICIÓ SESIÓN
     if (!isset($_SESSION['usuario'])) {
 

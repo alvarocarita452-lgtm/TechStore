@@ -76,6 +76,7 @@ async function solicitarAPI(url, opciones = {}) {
     return resultado;
 }
 
+
 // LISTAR USUARIOS
 async function listarUsuarios() {
 
@@ -83,6 +84,11 @@ async function listarUsuarios() {
 
         const resultado = await solicitarAPI(API_URL);
         const usuarios = resultado.data || [];
+
+        console.log("ROLES RECIBIDOS:", usuarios.map(u => ({
+            id: u.IdUsuario,
+            rol: JSON.stringify(u.Rol)
+        })));
 
         cantidadUsuarios.textContent =
             `Se encontraron ${usuarios.length} usuarios.`;
@@ -100,58 +106,73 @@ async function listarUsuarios() {
             return;
         }
 
-        tablaUsuarios.innerHTML = usuarios.map(usuario => `
+        tablaUsuarios.innerHTML = usuarios.map(usuario => {
 
-            <tr class="border-b border-slate-200 hover:bg-slate-50">
+            const rol = String(usuario.Rol ?? "").trim().toLowerCase();
 
-                <td class="p-3">
-                    ${escaparHTML(usuario.IdUsuario)}
-                </td>
+            let estiloRol = "";
 
-                <td class="p-3">
-                    ${escaparHTML(usuario.Nombres)}
-                </td>
+            if (rol === "administrador") {
+                estiloRol = "background-color: #f3e8ff; color: #7e22ce;";
+            } else if (rol === "encargado") {
+                estiloRol = "background-color: #fef3c7; color: #b45309;";
+            } else {
+                estiloRol = "background-color: #cffafe; color: #0e7490;";
+            }
 
-                <td class="p-3">
-                    ${escaparHTML(usuario.Apellidos)}
-                </td>
+            return `
 
-                <td class="p-3">
-                    ${escaparHTML(usuario.Correo)}
-                </td>
+                <tr class="border-b border-slate-200 hover:bg-slate-50">
 
-                <td class="p-3">
-                    <span class="px-3 py-1 rounded-full text-xs font-semibold
-                        ${usuario.Rol === "Administrador"
-                        ? "bg-purple-100 text-purple-700"
-                        : usuario.Rol === "Encargado"
-                            ? "bg-amber-100 text-amber-700"
-                            : "bg-cyan-100 text-cyan-700"}
-                        ${escaparHTML(usuario.Rol)}
-                    </span>
-                </td>
+                    <td class="p-3">
+                        ${escaparHTML(usuario.IdUsuario)}
+                    </td>
 
-                <td class="p-3 whitespace-nowrap">
+                    <td class="p-3">
+                        ${escaparHTML(usuario.Nombres)}
+                    </td>
 
-                    <button
-                        type="button"
-                        onclick="editarUsuario(${Number(usuario.IdUsuario)})"
-                        class="bg-cyan-500 hover:bg-cyan-600 text-white px-3 py-2 rounded-lg font-semibold">
-                        Editar
-                    </button>
+                    <td class="p-3">
+                        ${escaparHTML(usuario.Apellidos)}
+                    </td>
 
-                    <button
-                        type="button"
-                        onclick="eliminarUsuario(${Number(usuario.IdUsuario)})"
-                        class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg font-semibold">
-                        Eliminar
-                    </button>
+                    <td class="p-3">
+                        ${escaparHTML(usuario.Correo)}
+                    </td>
 
-                </td>
+                    <!-- COLUMNA ROL -->
+                    <td class="p-3">
+                        <span
+                            class="inline-block px-3 py-1 rounded-full text-xs font-semibold"
+                            style="${estiloRol}">
+                            ${escaparHTML(usuario.Rol)}
+                        </span>
+                    </td>
 
-            </tr>
+                    <!-- ACCIONES -->
+                    <td class="p-3 whitespace-nowrap">
 
-        `).join("");
+                        <button
+                            type="button"
+                            onclick="editarUsuario(${Number(usuario.IdUsuario)})"
+                            class="bg-cyan-500 hover:bg-cyan-600 text-white px-3 py-2 rounded-lg font-semibold">
+                            Editar
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick="eliminarUsuario(${Number(usuario.IdUsuario)})"
+                            class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 rounded-lg font-semibold">
+                            Eliminar
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join("");
 
     } catch (error) {
 
@@ -167,6 +188,7 @@ async function listarUsuarios() {
         `;
     }
 }
+
 
 // REGISTRAR O ACTUALIZAR USUARIO
 formUsuario.addEventListener("submit", async (evento) => {
